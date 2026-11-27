@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你的隐藏天赋测试</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+/* ============ 基础与配色（清新治愈风） ============ */
+:root{
+  --bg:#f6f3ec;
+  --paper:#fbf8f2;
+  --card:#ffffff;
+  --ink:#3d3a34;
+  --soft:#6d685f;
+  --faint:#9a948a;
+  --green:#7fa98f;
+  --green-deep:#5f8a72;
+  --green-soft:#e6f0e9;
+  --blue:#8fb4c9;
+  --blue-soft:#e9f1f6;
+  --pink:#e6b8b0;
+  --pink-soft:#f9ecea;
+  --yellow:#e9d8a6;
+  --yellow-soft:#f7f0dd;
+  --brown:#b99b7a;
+  --line:#ece4d6;
+  --radius:24px;
+  --shadow:0 12px 34px rgba(120,110,90,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(233,216,166,.22), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(143,180,201,.18), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+
+/* ============ 视图切换 ============ */
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* ============ 首页 ============ */
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:42px 30px 34px;
+  position:relative;
+  overflow:hidden;
+}
+.hero .blob{
+  position:absolute;width:180px;height:180px;border-radius:50%;
+  filter:blur(10px);opacity:.5;
+}
+.hero .blob.b1{background:var(--green-soft);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--pink-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.3em;font-size:12px;color:var(--brown);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;letter-spacing:.02em;}
+.hero h1 .hl{color:var(--green-deep);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:var(--green-deep);background:var(--green-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--green-deep);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+
+.btn{
+  display:block;width:100%;border:none;cursor:pointer;font-family:inherit;
+  font-size:17px;font-weight:700;letter-spacing:.14em;color:#fff;
+  background:linear-gradient(135deg,var(--green),var(--green-deep));
+  padding:17px 20px;border-radius:18px;box-shadow:0 12px 24px rgba(95,138,114,.3);
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.btn:active{transform:translateY(2px);box-shadow:0 6px 14px rgba(95,138,114,.26);}
+.btn.ghost{background:transparent;color:var(--green-deep);border:1.5px solid var(--green);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+/* ============ 答题页 ============ */
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#ece4d6;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--yellow),var(--green));transition:width .4s ease;}
+.q-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;
+}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--brown);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{
+  display:flex;gap:14px;align-items:flex-start;cursor:pointer;
+  border:1.5px solid var(--line);border-radius:18px;padding:16px;
+  background:var(--paper);transition:all .18s ease;
+}
+.opt:hover{border-color:var(--green);}
+.opt .badge{
+  flex:0 0 30px;height:30px;border-radius:10px;background:#f0e9d9;color:var(--soft);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--green);background:var(--green-soft);}
+.opt.selected .badge{background:var(--green);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{
+  flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;
+  color:var(--soft);font-size:18px;cursor:pointer;
+}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+/* ============ 结果页 ============ */
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;position:relative;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{
+  width:84px;height:84px;margin:0 auto 16px;border-radius:28px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;
+}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{
+  margin:0 26px;padding:22px 20px;background:var(--yellow-soft);border-left:3px solid var(--yellow);
+  border-radius:0 16px 16px 0;font-size:17px;font-weight:500;color:var(--ink);margin-top:24px;
+}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--green-deep);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--yellow);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--green-soft);color:var(--green-deep);border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.chip-list{display:flex;flex-wrap:wrap;gap:10px;}
+.chip-list span{background:var(--blue-soft);color:#4d7488;border-radius:12px;padding:8px 13px;font-size:13.5px;}
+.career-list{display:flex;flex-wrap:wrap;gap:10px;}
+.career-list span{background:var(--pink-soft);color:#a8645b;border-radius:12px;padding:8px 13px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--yellow);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--brown);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 64px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#eee3c9;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--yellow),var(--green));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+/* ============ 响应式 ============ */
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 首页 ============ -->
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">轻 松 自 我 探 索</div>
+        <h1>测一测<br>你还没发现的<span class="hl">隐藏天赋</span></h1>
+        <p class="desc">不考证书、不打分排名。从你的日常习惯、处事方式、社交模样、情绪反应与兴趣偏好里，照见你身上那份还没被用上的天赋。</p>
+        <div class="tag-row">
+          <span class="tag">策划型</span><span class="tag">领导型</span><span class="tag">表达型</span>
+          <span class="tag">开拓型</span><span class="tag">创造型</span><span class="tag">共情型</span><span class="tag">钻研型</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>40</b><span>道生活选择题</span></div>
+          <div class="m"><b>7</b><span>类隐藏天赋</span></div>
+          <div class="m"><b>3</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试仅供娱乐与自我探索，不构成职业规划建议，也不是专业心理诊断。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 答题页 ============ -->
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">1 / 40</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第 壹 题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <!-- ============ 结果页 ============ -->
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，分享给朋友，看看大家各自藏着什么天赋。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   天赋维度
+   planner 谋略策划 | leader 领导统筹 | writer 文字表达
+   doer 行动开拓 | creator 艺术创造 | empath 共情洞察 | scholar 专注钻研
+============================================================ */
+const DIMS = {
+  planner:{label:"策划型"},
+  leader: {label:"领导型"},
+  writer: {label:"表达型"},
+  doer:   {label:"开拓型"},
+  creator:{label:"创造型"},
+  empath: {label:"共情型"},
+  scholar:{label:"钻研型"}
+};
+
+/* 题目：每题 4 个选项；d = 主维度（+3） */
+const QUESTIONS = [
+  {q:"接到一个从没做过的任务，你的第一步通常是？", options:[
+    {t:"先查资料、摸清全貌和关键环节", d:"planner"},
+    {t:"拉上能搭手的人，分工一起推进", d:"leader"},
+    {t:"先动手试一点，边做边摸索", d:"doer"},
+    {t:"找个安静地方，琢磨这事的门道", d:"scholar"}
+  ]},
+  {q:"要在两个方案里二选一，你更看重？", options:[
+    {t:"哪个风险更低、后路更稳", d:"planner"},
+    {t:"哪个能带动更多人做成", d:"leader"},
+    {t:"哪个更有意思、更合自己心意", d:"creator"},
+    {t:"哪个更能让我发挥想象和创意", d:"creator"}
+  ]},
+  {q:"一件事卡住推不动了，你通常先？", options:[
+    {t:"拆解卡点，看问题出在哪一环", d:"planner"},
+    {t:"直接顶上缺口，带头往前冲", d:"doer"},
+    {t:"问问身边人各自的难处", d:"empath"},
+    {t:"先放一放，等思路清晰再说", d:"scholar"}
+  ]},
+  {q:"给你一个目标，你会先做什么？", options:[
+    {t:"倒推步骤，列一份清晰计划", d:"planner"},
+    {t:"安排人手，明确谁干什么", d:"leader"},
+    {t:"立刻开干，边跑边调整", d:"doer"},
+    {t:"想想怎么把它做得有新意", d:"creator"}
+  ]},
+  {q:"别人找你帮忙拿主意，你的习惯是？", options:[
+    {t:"帮他把利弊一条条列清楚", d:"planner"},
+    {t:"结合大家情况，给个能落地的安排", d:"leader"},
+    {t:"听完他说，先回应他的心情", d:"empath"},
+    {t:"把乱糟糟的情况梳理成几句话", d:"writer"}
+  ]},
+  {q:"做计划时，你更倾向于？", options:[
+    {t:"留好预案，应对各种变数", d:"planner"},
+    {t:"定好分工和节点，推动执行", d:"leader"},
+    {t:"大方向随心，细节走一步看一步", d:"creator"},
+    {t:"把自己那部分梳理清楚、做到可分享", d:"writer"}
+  ]},
+  {q:"遇到规则模糊、没人管的局面，你？", options:[
+    {t:"先观察规律，再决定怎么介入", d:"planner"},
+    {t:"站出来把局面理顺、把人组织起来", d:"leader"},
+    {t:"凭直觉先把事情做了再说", d:"doer"},
+    {t:"先看看大家各自的顾虑，再慢慢融入", d:"empath"}
+  ]},
+  {q:"要把一件复杂事讲给外行听，你会？", options:[
+    {t:"把逻辑条理一层层讲清楚", d:"planner"},
+    {t:"用打比方和故事让人听明白", d:"writer"},
+    {t:"画成简单的示意图或画面", d:"creator"},
+    {t:"找个例子带你实际走一遍", d:"doer"}
+  ]},
+  {q:"一群陌生人聚在一起，你很快会？", options:[
+    {t:"观察谁擅长什么，心里有数", d:"planner"},
+    {t:"用段子和梗把气氛带起来", d:"creator"},
+    {t:"先静静坐着，熟了再开口", d:"scholar"},
+    {t:"留意谁看起来不太自在", d:"empath"}
+  ]},
+  {q:"合作时和人意见不同，你？", options:[
+    {t:"摆依据，把分歧辩明白", d:"planner"},
+    {t:"综合双方意见，找个推进方案", d:"leader"},
+    {t:"先照顾对方情绪，再谈事情", d:"empath"},
+    {t:"换成自己的方式，默默做出新意", d:"creator"}
+  ]},
+  {q:"朋友聚会，你一般是哪种状态？", options:[
+    {t:"帮大家安排地点、行程和分工", d:"leader"},
+    {t:"负责接梗逗乐，照顾气氛", d:"creator"},
+    {t:"听大家聊，偶尔插一句", d:"empath"},
+    {t:"待在熟悉的人旁边，不爱折腾", d:"scholar"}
+  ]},
+  {q:"团队需要有人补位，你常主动去？", options:[
+    {t:"分析哪里最缺人，补上关键一环", d:"planner"},
+    {t:"哪里需要带队就顶到哪里", d:"leader"},
+    {t:"跑腿、联络、对外对接这些活", d:"doer"},
+    {t:"安静整理资料、核对细节", d:"scholar"}
+  ]},
+  {q:"别人带着情绪来找你，你本能会？", options:[
+    {t:"先听完，帮他理清到底在气什么", d:"writer"},
+    {t:"陪着他，让他先舒服下来", d:"empath"},
+    {t:"帮他想下一步怎么解决", d:"planner"},
+    {t:"拉他出去走走、换换心情", d:"doer"}
+  ]},
+  {q:"你更享受哪种相处关系？", options:[
+    {t:"彼此成就、能一起干事的伙伴", d:"leader"},
+    {t:"能聊到一块儿、精神同频的朋友", d:"writer"},
+    {t:"互相照顾、让人安心的关系", d:"empath"},
+    {t:"各自独立、不被打扰的距离", d:"scholar"}
+  ]},
+  {q:"分组做任务，你自然会选？", options:[
+    {t:"出方案、定思路的那个", d:"planner"},
+    {t:"统筹协调、对结果负责的那个", d:"leader"},
+    {t:"跑前跑后、落实执行的那个", d:"doer"},
+    {t:"打磨细节、把成品做精的那个", d:"scholar"}
+  ]},
+  {q:"被人误会了，你通常？", options:[
+    {t:"找合适时机把事实和逻辑讲清楚", d:"planner"},
+    {t:"当面说开，不憋着", d:"leader"},
+    {t:"写下来，或找信任的人倾诉", d:"writer"},
+    {t:"体谅对方可能也有难处，不急着计较", d:"empath"}
+  ]},
+  {q:"截止日期很紧，你会？", options:[
+    {t:"排优先级，先保最关键的部分", d:"planner"},
+    {t:"组织大家分工，一起赶出来", d:"leader"},
+    {t:"立刻埋头赶工，先做完再说", d:"doer"},
+    {t:"顾着一起赶工的人，别让谁掉队", d:"empath"}
+  ]},
+  {q:"付出的努力没被看到，你？", options:[
+    {t:"想想是不是自己没把成绩讲出来", d:"writer"},
+    {t:"找合适机会让成果被人知道", d:"leader"},
+    {t:"用作品或记录证明自己", d:"writer"},
+    {t:"不太在意，自己知道就好", d:"scholar"}
+  ]},
+  {q:"紧张或焦虑的时候，你习惯？", options:[
+    {t:"把担心的事一条条写下来梳理", d:"writer"},
+    {t:"出门活动一下，出一身汗", d:"doer"},
+    {t:"找人聊一聊，缓解情绪", d:"empath"},
+    {t:"独处一会儿，等自己平复", d:"scholar"}
+  ]},
+  {q:"接连不顺，你怎么回血？", options:[
+    {t:"总结教训，调整打法再来", d:"planner"},
+    {t:"找朋友聚聚，重新攒点干劲", d:"leader"},
+    {t:"看点美的、喜欢的东西治愈自己", d:"creator"},
+    {t:"独处静养，不急着马上振作", d:"scholar"}
+  ]},
+  {q:"压力大的晚上，你更可能？", options:[
+    {t:"把第二天要做的事列清楚", d:"planner"},
+    {t:"找个人说说心里话", d:"empath"},
+    {t:"翻书、写字、整理思路", d:"writer"},
+    {t:"早点休息，养足精神", d:"scholar"}
+  ]},
+  {q:"碎片空闲时间，你顺手会做什么？", options:[
+    {t:"琢磨一个问题或小方法", d:"planner"},
+    {t:"看看动态、谁在做什么", d:"leader"},
+    {t:"刷文案、段子、写作类内容", d:"writer"},
+    {t:"刷风景、创意、审美类内容", d:"creator"}
+  ]},
+  {q:"刷到哪类内容，你会忍不住看完？", options:[
+    {t:"深度分析、策略拆解类", d:"planner"},
+    {t:"团队管理、创业成事类", d:"leader"},
+    {t:"感人故事、好文金句", d:"writer"},
+    {t:"新奇体验、户外运动挑战", d:"doer"}
+  ]},
+  {q:"你愿意为自己的爱好投入什么？", options:[
+    {t:"花钱买资料、课程把它研究透", d:"scholar"},
+    {t:"花时间经营同好圈子和人脉", d:"leader"},
+    {t:"花心思把它做出创意和美感", d:"creator"},
+    {t:"花体力去实践、去体验", d:"doer"}
+  ]},
+  {q:"放长假，你最想怎么安排？", options:[
+    {t:"去一个地方把人文历史看明白", d:"scholar"},
+    {t:"约朋友组队，一起完成一件事", d:"leader"},
+    {t:"随性漫游，跟着灵感走", d:"creator"},
+    {t:"挑个安静住处，彻底休息独处", d:"empath"}
+  ]},
+  {q:"从小你就比别人擅长哪件小事？", options:[
+    {t:"看一眼就理清来龙去脉", d:"planner"},
+    {t:"带头张罗活动，冲在最前面", d:"doer"},
+    {t:"把事情讲得让人听得明白", d:"writer"},
+    {t:"动手尝试，很快就上手", d:"doer"}
+  ]},
+  {q:"哪种状态最让你觉得舒服？", options:[
+    {t:"有事可筹划、有局可统筹", d:"leader"},
+    {t:"有想法可以自由表达和创作", d:"creator"},
+    {t:"被需要、能帮到别人", d:"empath"},
+    {t:"安安静静，专注在自己的事上", d:"scholar"}
+  ]},
+  {q:"看完一部电影，你最想做什么？", options:[
+    {t:"分析剧情结构和人物动机", d:"planner"},
+    {t:"和人讨论，约着看下一部", d:"leader"},
+    {t:"记下打动自己的台词和感受", d:"writer"},
+    {t:"脑补画面，想象续集或改编", d:"creator"}
+  ]},
+  {q:"听到一个新观点，你先在脑子里？", options:[
+    {t:"找它的逻辑漏洞和前提", d:"planner"},
+    {t:"想它能不能用到实际事情上", d:"doer"},
+    {t:"琢磨它给人的感受和联想", d:"creator"},
+    {t:"先存着，慢慢消化理解", d:"scholar"}
+  ]},
+  {q:"记东西，你习惯靠什么？", options:[
+    {t:"理清结构和关系来记", d:"planner"},
+    {t:"写下来、列清单反复看", d:"writer"},
+    {t:"画成图、编个画面来记", d:"creator"},
+    {t:"多做几遍，靠熟练记住", d:"doer"}
+  ]},
+  {q:"想把一个想法分享出去，你更喜欢？", options:[
+    {t:"写成文章或消息发给别人", d:"writer"},
+    {t:"口头分享给感兴趣的人听", d:"writer"},
+    {t:"做成视觉作品或氛围表达", d:"creator"},
+    {t:"直接做出个东西给人看", d:"doer"}
+  ]},
+  {q:"读一篇文章，你更关注？", options:[
+    {t:"论证是否严谨、思路是否清楚", d:"planner"},
+    {t:"作者表达的情绪和共鸣", d:"writer"},
+    {t:"有没有可以借鉴的做法", d:"doer"},
+    {t:"值不值得反复细读、慢慢品", d:"scholar"}
+  ]},
+  {q:"一件事你还没想清楚，你会？", options:[
+    {t:"先不下结论，继续分析", d:"planner"},
+    {t:"先和相关的人碰一碰，听意见", d:"leader"},
+    {t:"把模糊的感受先写下来", d:"writer"},
+    {t:"先把感受和想法酝酿成熟，再开口", d:"creator"}
+  ]},
+  {q:"购物挑东西，你更接近？", options:[
+    {t:"对比参数和性价比，算清楚", d:"planner"},
+    {t:"凭熟悉度和信任感来选", d:"scholar"},
+    {t:"看颜值、配色和质感", d:"creator"},
+    {t:"实用顺手就好，不纠结", d:"scholar"}
+  ]},
+  {q:"布置自己的工作或学习空间，你？", options:[
+    {t:"按使用流程规划得井井有条", d:"planner"},
+    {t:"留出能招呼朋友、协作的位置", d:"leader"},
+    {t:"布置得有风格、有氛围", d:"creator"},
+    {t:"布置成适合记录和思考的样子", d:"writer"}
+  ]},
+  {q:"朋友倾诉完，你通常会？", options:[
+    {t:"帮他把问题和选项理出来", d:"planner"},
+    {t:"陪他一起想接下来怎么办", d:"leader"},
+    {t:"先肯定他的感受，不急着出主意", d:"empath"},
+    {t:"告诉他自己也有过类似经历", d:"writer"}
+  ]},
+  {q:"突发状况打乱了计划，你？", options:[
+    {t:"快速重新评估，调整方案", d:"planner"},
+    {t:"立刻安排大家应对，稳住场面", d:"leader"},
+    {t:"见招拆招，随机应变", d:"doer"},
+    {t:"先顾好身边人的情绪，再收拾局面", d:"empath"}
+  ]},
+  {q:"你更佩服下面哪种人？", options:[
+    {t:"思路深、能把复杂事想明白的", d:"planner"},
+    {t:"能带人成事、让人信服的", d:"leader"},
+    {t:"有才华、表达动人的", d:"writer"},
+    {t:"敢闯敢拼、把不可能做成的", d:"doer"}
+  ]},
+  {q:"学一门新东西，你的方式是？", options:[
+    {t:"先搭知识框架，再逐个填充", d:"planner"},
+    {t:"找伙伴一起学，互相带动", d:"leader"},
+    {t:"边玩边学，跟着兴趣走", d:"creator"},
+    {t:"反复练习，一点点啃透", d:"scholar"}
+  ]},
+  {q:"一年后回头看，你希望自己？", options:[
+    {t:"想清楚了更多事，判断更准", d:"planner"},
+    {t:"带着大家做成了一件事", d:"leader"},
+    {t:"留下了一些能代表自己的作品", d:"writer"},
+    {t:"在喜欢的事上又精进了一截", d:"scholar"}
+  ]}
+];
+
+/* 天赋档案 */
+const PERSONAS = {
+  planner:{
+    name:"谋略策划型", title:"策划型大脑", avatar:"谋",
+    traits:["思路清晰","善于布局","冷静权衡","预留后手"],
+    reason:"你习惯先想清楚再出手，遇事不慌，擅长在一团乱麻里找到最省力的那条路。旁人看你云淡风轻，其实你早把前后几步都盘算在了心里。",
+    scenes:["方案策划","数据分析","战略研究","项目规划","竞品拆解"],
+    careers:["产品策划","数据分析","咨询顾问","运营策略","金融分析"],
+    hidden:"你的隐藏优势是「全局视角」——别人只盯着眼前一步，你已经看见了三步之后的局面。只要愿意下场，你往往是最会借势、也最懂得留后路的那个人。",
+    egg:"彩蛋：你大概从小就爱拆解游戏规则和比赛套路，只是自己没太当回事。",
+    quote:"“想在人前赢一步，先在心里算三步。”",
+    banner:"linear-gradient(160deg,#7fa98f,#5f8a72)"
+  },
+  leader:{
+    name:"领导统筹型", title:"掌舵型核心", avatar:"领",
+    traits:["大局观","知人善任","敢做决断","善于聚拢"],
+    reason:"你天生有统筹局面的能力，愿意为结果负责，也能把身边的人聚拢起来一起往前走。你不纠结细碎恩怨，更看重能不能把事做成、把大家带好。",
+    scenes:["带队攻坚","资源协调","团队管理","活动统筹","目标拆解"],
+    careers:["团队主管","项目经理","活动策划","运营负责人","创业者"],
+    hidden:"你的隐藏优势是「感召力」——你一开口，别人就愿意信你、跟你。你既能扛事，也容得下不同声音，这是难得的领导者气质。",
+    egg:"彩蛋：学生时代你可能不知不觉就成了小组里拍板、分工的那个人。",
+    quote:"“方向对了，一群人就能走成一件事。”",
+    banner:"linear-gradient(160deg,#8fb4c9,#5e8aa3)"
+  },
+  writer:{
+    name:"文字表达型", title:"表达型笔杆", avatar:"文",
+    traits:["善于表达","共情力强","逻辑成文","细腻敏锐"],
+    reason:"你对语言和情绪格外敏感，能把乱糟糟的感受梳理成清楚、让人共鸣的文字。你不靠嗓门压人，而是靠条理和真诚，让别人愿意听你说、看得进你写。",
+    scenes:["写作撰稿","汇报沟通","内容创作","知识整理","观点输出"],
+    careers:["文案策划","编辑","新媒体运营","内容创作","培训讲师"],
+    hidden:"你的隐藏优势是「转译能力」——复杂的事到你这儿能被讲得简单易懂，抽象的情绪也能被写成具体的句子，这种能力在沟通和内容工作里非常吃香。",
+    egg:"彩蛋：你可能有个写了很久的备忘录，里面记着随手记下的句子和想法。",
+    quote:"“把心里的话理顺，就成了打动别人的力量。”",
+    banner:"linear-gradient(160deg,#b99b7a,#96765a)"
+  },
+  doer:{
+    name:"行动开拓型", title:"开拓型先锋", avatar:"行",
+    traits:["果断敢冲","执行力强","不怕硬仗","先发先动"],
+    reason:"你是个实打实的行动派，认准目标就大步向前，不怕硬仗，也敢冲在最前面。遇到困难你的第一反应不是抱怨，而是想办法补上缺口、先干起来。",
+    scenes:["攻坚落地","外勤开拓","快速试错","运动竞技","一线推进"],
+    careers:["销售开拓","市场拓展","项目执行","户外探索","创业一线"],
+    hidden:"你的隐藏优势是「决断与冲劲」——别人还在犹豫时，你已经上路了。这种先发制人的行动力，常常帮你抢到最好的机会。",
+    egg:"彩蛋：你办事情往往“先做了再说”，回头看时，好多机会都是这么抢来的。",
+    quote:"“想太多不如先出发，路上自然有答案。”",
+    banner:"linear-gradient(160deg,#e6b8b0,#c98378)"
+  },
+  creator:{
+    name:"艺术创造型", title:"灵感型选手", avatar:"创",
+    traits:["想象丰富","审美在线","感性鲜活","灵感不断"],
+    reason:"你内心住着一个浪漫的人，对美、氛围和灵感格外敏感，不爱被规矩捆住。你做事常跟着感受走，情绪来了浓烈，兴致到了就尽兴，活得鲜活又有想象力。",
+    scenes:["创意构思","视觉审美","内容演绎","氛围营造","脑洞发散"],
+    careers:["设计","插画","影视编导","音乐创作","广告创意"],
+    hidden:"你的隐藏优势是「创造力与感染力」——你能把平常日子过出美感，也能用一个想法、一句话点亮别人。你的乐观和想象力，本身就是一种天赋。",
+    egg:"彩蛋：你脑子里常有各种奇思妙想，只是大多还停留在“我想想而已”的阶段。",
+    quote:"“给我一点灵感，还你一个不一样的世界。”",
+    banner:"linear-gradient(160deg,#a99bc9,#7d6ba3)"
+  },
+  empath:{
+    name:"共情洞察型", title:"暖心型纽带", avatar:"情",
+    traits:["温暖体贴","善解人意","善于倾听","调和关系"],
+    reason:"你能敏锐察觉到别人没说出口的情绪，愿意倾听，也懂得照顾场面。你不喜欢冲突，总想着让大家都舒服，身边人难过时，第一个想到能依靠的往往是你。",
+    scenes:["倾听陪伴","关系调和","客户维护","情绪支持","社群联结"],
+    careers:["HR","心理咨询 / 社工","客户关系","用户研究","社群运营"],
+    hidden:"你的隐藏优势是「情绪自洽与他人感知」——你很少被外界裹挟，又能稳稳接住别人的情绪。这份安定在热闹或混乱的环境里，格外难得。",
+    egg:"彩蛋：朋友总爱找你倒苦水，因为你听完不会急着讲道理，而是先让人舒服下来。",
+    quote:"“先接住情绪，再一起解决问题。”",
+    banner:"linear-gradient(160deg,#e9c98f,#d4ad62)"
+  },
+  scholar:{
+    name:"专注钻研型", title:"深耕型匠人", avatar:"钻",
+    traits:["沉静专注","深耕细作","内省知足","耐得住寂寞"],
+    reason:"你不喜欢争抢，对热闹保持距离，更看重内心的安稳与自在。你看得通透，愿意沉下心把一件事慢慢做深，而不是追着别人的节奏跑。",
+    scenes:["独立钻研","技能打磨","资料考据","深度创作","长期沉淀"],
+    careers:["研究员","技术专家","手艺创作","学术写作","档案资料"],
+    hidden:"你的隐藏优势是「长期主义专注力」——你能坐得住、钻得进去，不被短期反馈左右。这种慢功夫在需要积累和深度的领域，往往最后跑得最远。",
+    egg:"彩蛋：你可能对某件“没用”的小事格外着迷，愿意为它花很多时间，这正是钻研天赋的苗头。",
+    quote:"“慢慢来，把一件事做透，时间会给答案。”",
+    banner:"linear-gradient(160deg,#9fb8a8,#74957f)"
+  }
+};
+
+/* ============================================================
+   状态与流程
+============================================================ */
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+
+const $ = id => document.getElementById(id);
+const CN_NUM = ["壹","贰","叁","肆","伍","陆","柒","捌","玖","拾"];
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function startQuiz(){
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  showView("quiz");
+  renderQ(false);
+}
+
+function renderQ(animate=true){
+  const q = QUESTIONS[current];
+  $("stepText").textContent = (current+1)+" / "+QUESTIONS.length;
+  $("barFill").style.width = (current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent = "第 "+(CN_NUM[current]||(current+1))+" 题";
+  $("qTitle").textContent = q.q;
+
+  const box = $("opts");
+  box.innerHTML = "";
+  const letters = ["甲","乙","丙","丁"];
+  q.options.forEach((op,i)=>{
+    const div = document.createElement("div");
+    div.className = "opt"+(answers[current]===i?" selected":"");
+    div.innerHTML = `<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick = ()=>selectOption(i);
+    box.appendChild(div);
+  });
+
+  $("btnNext").textContent = current===QUESTIONS.length-1 ? "查看结果" : "下一题";
+  $("btnBack").style.visibility = current===0 ? "hidden":"visible";
+
+  if(animate){
+    const card = $("qCard");
+    card.classList.remove("enter");
+    void card.offsetWidth;
+    card.classList.add("enter");
+  }
+}
+
+function selectOption(i){
+  answers[current] = i;
+  [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i));
+}
+
+function nextQ(){
+  if(answers[current]===null){
+    const card=$("qCard");
+    card.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300});
+    return;
+  }
+  if(current<QUESTIONS.length-1){
+    current++;
+    renderQ();
+  }else{
+    finish();
+  }
+}
+
+function prevQ(){
+  if(current>0){current--;renderQ();}
+}
+
+/* ============ 评分 ============ */
+function calcScores(){
+  const scores = {planner:0,leader:0,writer:0,doer:0,creator:0,empath:0,scholar:0};
+  answers.forEach((ansIdx,qi)=>{
+    if(ansIdx===null) return;
+    const op = QUESTIONS[qi].options[ansIdx];
+    scores[op.d] += 3;
+  });
+  return scores;
+}
+
+function pickPersona(scores){
+  const order = Object.keys(PERSONAS);
+  let best = order[0];
+  order.forEach(k=>{ if(scores[k] > scores[best]) best = k; });
+  return best;
+}
+
+function finish(){
+  const scores = calcScores();
+  const key = pickPersona(scores);
+  renderResult(key, scores);
+  showView("result");
+}
+
+function renderResult(key, scores){
+  const p = PERSONAS[key];
+  const max = Math.max(1,...Object.values(scores));
+  const bars = Object.keys(DIMS).map(k=>{
+    const w = Math.round(scores[k]/max*100);
+    return `<div class="bar-row">
+      <div class="bl">${DIMS[k].label}</div>
+      <div class="bt"><i style="width:${w}%"></i></div>
+      <div class="bv">${scores[k]}</div>
+    </div>`;
+  }).join("");
+
+  $("resultCard").innerHTML = `
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 灵 魂 里 藏 着 的 天 赋</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block">
+        <h3>天赋特点</h3>
+        <div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div>
+      </div>
+      <div class="r-block">
+        <h3>匹配理由</h3>
+        <p>${p.reason}</p>
+      </div>
+      <div class="r-block">
+        <h3>适合你的发挥场景</h3>
+        <div class="chip-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div>
+      </div>
+      <div class="r-block">
+        <h3>职业方向参考</h3>
+        <div class="career-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div>
+        <p class="r-note">* 方向仅为轻松参考，具体选择还需结合你的兴趣、能力与现实条件。</p>
+      </div>
+      <div class="r-block">
+        <h3>隐藏优势</h3>
+        <p>${p.hidden}</p>
+      </div>
+      <div class="r-block">
+        <h3>趣味彩蛋</h3>
+        <div class="egg">${p.egg}</div>
+      </div>
+      <div class="r-block">
+        <h3>你的七维天赋画像</h3>
+        <div class="bars">${bars}</div>
+      </div>
+    </div>`;
+}
+
+function restart(){
+  showView("home");
+}
+
+if(QUESTIONS.length !== 40){
+  console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+}
+</script>
+</body>
+</html>
